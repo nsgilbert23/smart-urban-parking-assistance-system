@@ -1,57 +1,77 @@
 # Smart Urban Parking Assistance System (SUPAS)
 
-A web-based parking management platform designed to help drivers discover nearby parking facilities, manage reservations and vehicles, while enabling parking operators and administrators to manage parking operations.
+A web-based parking management platform designed to help drivers find parking spaces while enabling parking operators and administrators to manage parking facilities.
 
 ## Project Overview
 
-The **Smart Urban Parking Assistance System (SUPAS)** aims to improve urban parking management through a centralized digital platform.
+The **Smart Urban Parking Assistance System (SUPAS)** provides a centralized platform for managing parking zones, parking spaces, vehicles, and parking sessions.
 
-Drivers can discover available parking locations, manage their vehicles and reservations, and monitor parking sessions. Parking operators can manage parking facilities and monitor parking activity, while administrators can oversee the platform and access operational analytics.
+The system has three main user roles:
 
-The system is designed around three main user roles:
+- **Drivers:** Find available parking, manage vehicles, and view parking sessions and history.
+- **Parking Operators:** Monitor and manage assigned parking facilities.
+- **Administrators:** Manage the parking network, users, parking zones, spaces, and system analytics.
 
-- **Drivers:** Discover parking, manage vehicles and reservations, and view parking history.
-- **Parking Operators:** Manage assigned parking facilities, parking slots and parking sessions.
-- **Administrators:** Manage the platform, monitor parking operations and access reports.
+## Screenshots
 
-## Key Features
+The following screenshots show the application's user interface.
+
+### Public Home Page
+
+![SUPAS Home Page](screenshots/home.png)
+
+### Administrator Dashboard
+
+![Administrator Dashboard](screenshots/admin-dashboard.png)
+
+### Parking Network Management
+
+![Parking Network Management](screenshots/manage-parking-network.png)
+
+### Driver Dashboard
+
+![Driver Dashboard](screenshots/driver-dashboard.png)
+
+### Driver Account Services
+
+![Driver Account Services](screenshots/account-services.png)
+
+### Find Parking
+
+![Find Parking Interface](screenshots/find-parking.png)
+
+## Main Features
 
 ### Driver Features
 - User registration and authentication.
-- JWT-based authentication.
-- Google sign-in integration.
-- Vehicle registration and management.
-- Nearby parking discovery.
-- Parking zone and slot availability information.
-- Parking reservations with expiration.
-- Parking session tracking and history.
-- In-app notifications.
-- Profile management and password recovery.
+- Vehicle management.
+- Search for nearby parking facilities.
+- View parking zones and available spaces.
+- Select parking spaces and vehicles.
+- View parking sessions and parking history.
+- Access notifications and profile information.
 
 ### Operator Features
 - Operator dashboard.
-- View assigned parking facilities.
-- Monitor parking slots and their statuses.
-- Manage parking operations.
-- Support vehicle check-in and checkout workflows.
+- Monitor assigned parking spaces.
+- Manage parking-space availability and status.
+- View parking activity.
 
 ### Administrator Features
-- Administrative dashboard.
-- Manage parking zones and coordinates.
-- Create and manage parking slots.
-- Manage parking pricing rules.
-- Monitor users, parking sessions and revenue.
-- View parking analytics and reports.
+- Administrator dashboard and system statistics.
+- Manage parking zones and spaces.
+- Manage the parking network.
+- View system analytics and reports.
+- Monitor users, parking sessions, and revenue information.
 
-### Smart Parking and Payment Features
-- Parking sensor event endpoint.
-- Parking slot status management.
-- Reservation expiration management.
-- Parking cost calculation using pricing rules.
-- Cash payment recording.
-- Optional MTN MoMo and Airtel Money integrations.
-
-> Mobile-money integrations require merchant credentials and provider configuration. Their presence in the application does not imply that live transactions are enabled.
+### Backend Features
+- REST API built with Django REST Framework.
+- Authentication and role-based access control.
+- Parking-zone and parking-space management.
+- Parking-session management.
+- Notification management.
+- Nearby parking discovery.
+- Reservation-expiry management command.
 
 ## Technology Stack
 
@@ -59,77 +79,72 @@ The system is designed around three main user roles:
 |---|---|
 | Frontend | React 19 |
 | Build Tool | Vite |
-| Styling | Tailwind CSS 4 |
 | Routing | React Router |
+| Styling | Tailwind CSS |
 | HTTP Client | Axios |
 | Backend | Python, Django 5.2 |
-| REST API | Django REST Framework |
-| Authentication | JWT, SimpleJWT |
-| Database | PostgreSQL (production), SQLite (local development) |
-| Production Server | Gunicorn |
+| API | Django REST Framework |
+| Authentication | SimpleJWT |
+| Database | SQLite for local development; PostgreSQL for production |
+| Web Server | Gunicorn |
 | Static Files | WhiteNoise |
-| Version Control | Git and GitHub |
-| Deployment Configuration | Render Blueprint |
 
 ## System Architecture
 
-SUPAS follows a client-server architecture.
-
-The React frontend communicates with the Django REST API through HTTP requests. The backend handles authentication, business logic, permissions, database operations and API responses.
-
 ```text
-             DRIVER / OPERATOR / ADMIN
-                       |
-                       v
-              REACT FRONTEND
-             (Vite + Tailwind CSS)
-                       |
-                  HTTP / REST
-                       |
-                       v
-                DJANGO REST API
-                       |
-          +------------+-------------+
-          |            |             |
-          v            v             v
-      Accounts      Parking       Notifications
-          |            |             |
-          +------------+-------------+
-                       |
-                       v
-                  PostgreSQL
+        DRIVER / OPERATOR / ADMIN
+                   |
+                   v
+          REACT FRONTEND
+          (Vite Application)
+                   |
+              HTTP / REST
+                   |
+                   v
+          DJANGO REST API
+                   |
+       +-----------+-----------+
+       |           |           |
+       v           v           v
+    Accounts    Parking    Notifications
+       |           |           |
+       +-----------+-----------+
+                   |
+                   v
+                Reports
+                   |
+                   v
+              DATABASE
+          SQLite / PostgreSQL
 ```
 
-### Main Backend Applications
+## Backend API
 
-- `accounts` — User accounts, authentication, profiles and password recovery.
-- `vehicles` — Vehicle registration and management.
-- `parking` — Parking zones, slots, pricing, reservations and sessions.
-- `notifications` — In-app notifications.
-- `reports` — Administrative analytics and reports.
+The backend exposes REST API endpoints for the application's main services.
 
-## API Overview
-
-The backend exposes REST API endpoints under `/api/`.
-
-| API endpoint | Purpose |
+| Endpoint | Purpose |
 |---|---|
-| `/api/auth/` | Registration, login, logout and authentication |
-| `/api/auth/me/` | Current authenticated user |
+| `/api/auth/` | Authentication and account services |
 | `/api/vehicles/` | Vehicle management |
-| `/api/parking-zones/` | Parking zone management |
-| `/api/parking-slots/` | Parking slot management |
-| `/api/pricing-rules/` | Parking pricing rules |
-| `/api/parking-sessions/` | Parking session management |
+| `/api/parking-zones/` | Parking-zone management |
+| `/api/parking-slots/` | Parking-space management |
+| `/api/parking-sessions/` | Parking-session management |
 | `/api/parking/nearby/` | Nearby parking discovery |
-| `/api/parking/locations/` | Public parking location information |
-| `/api/operator/dashboard/` | Operator dashboard data |
-| `/api/admin/dashboard/` | Administrator dashboard data |
-| `/api/notifications/` | User notifications |
-| `/api/reports/analytics/` | Parking analytics |
-| `/api/sensor-events/` | Parking sensor events |
+| `/api/notifications/` | Notifications |
+| `/api/reports/analytics/` | System analytics |
 
-The API applies authentication and role-based permissions to protected operations.
+### Backend Communication Evidence
+
+During frontend testing on 29 November 2026, the Django development server returned successful HTTP `200` responses for requests to:
+
+- `/api/parking-slots/`
+- `/api/parking-sessions/`
+- `/api/notifications/`
+- `/api/notifications/unread-count/`
+
+The parking-slot endpoint returned data, while the parking-session endpoint returned an empty response collection at the time of testing.
+
+This confirms successful communication between the frontend and these backend API endpoints during the test.
 
 ## Project Structure
 
@@ -138,73 +153,74 @@ smart-urban-parking-assistance-system/
 │
 ├── backend/
 │   ├── accounts/
-│   ├── vehicles/
 │   ├── parking/
+│   ├── vehicles/
 │   ├── notifications/
 │   ├── reports/
 │   ├── config/
-│   ├── manage.py
-│   └── requirements.txt
+│   ├── requirements.txt
+│   └── manage.py
 │
 ├── frontend/
 │   ├── public/
 │   ├── src/
-│   │   ├── pages/
 │   │   ├── components/
+│   │   ├── context/
+│   │   ├── layouts/
+│   │   ├── pages/
+│   │   ├── routes/
 │   │   ├── services/
-│   │   └── ...
+│   │   └── utils/
 │   ├── package.json
 │   └── vite.config.js
 │
-├── render.yaml
+├── screenshots/
+│   ├── home.png
+│   ├── admin-dashboard.png
+│   ├── manage-parking-network.png
+│   ├── driver-dashboard.png
+│   ├── account-services.png
+│   └── find-parking.png
+│
 └── README.md
 ```
 
-## Getting Started
+## Installation and Local Setup
 
 ### Prerequisites
 
-- Python 3.10 or newer
+Install the following:
+
+- Python 3.11 or later
 - Node.js and npm
 - Git
-- A code editor such as Visual Studio Code
+- PostgreSQL (if using PostgreSQL locally)
 
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/nsgilbert23/smart-urban-parking-assistance-system.git
-
 cd smart-urban-parking-assistance-system
 ```
 
-### 2. Set up the backend
+### 2. Set Up the Backend
 
-Open a terminal:
+Open a terminal in the project root:
 
 ```powershell
 cd backend
-
 python -m venv venv
-
 .\venv\Scripts\Activate.ps1
-
 pip install -r requirements.txt
 ```
 
-Create a `.env` file by copying `.env.example`:
+Create your environment file:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-For local development, configure the environment with:
-
-```env
-DB_ENGINE=sqlite
-DJANGO_DEBUG=True
-DJANGO_SECRET_KEY=your-local-development-secret
-DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,testserver
-```
+For local development, review the environment variables and use the development SQLite configuration supplied in `.env.example`.
 
 Apply database migrations:
 
@@ -224,22 +240,17 @@ Start the backend:
 python manage.py runserver
 ```
 
-Backend address:
+The backend will be available at:
 
 `http://127.0.0.1:8000/`
 
-API base URL:
+### 3. Set Up the Frontend
 
-`http://127.0.0.1:8000/api/`
-
-### 3. Set up the frontend
-
-Open another terminal from the project root:
+Open another terminal:
 
 ```powershell
 cd frontend
-
-npm ci
+npm install
 ```
 
 Create the frontend environment file:
@@ -248,7 +259,7 @@ Create the frontend environment file:
 Copy-Item .env.example .env
 ```
 
-Configure the API address:
+The default API configuration is:
 
 ```env
 VITE_API_BASE_URL=http://127.0.0.1:8000/api
@@ -260,76 +271,57 @@ Start the frontend:
 npm run dev
 ```
 
-Frontend address:
+Vite will display the local frontend address in the terminal.
 
-`http://localhost:5173/`
+## Testing
 
-## Testing and Quality Checks
+### Backend
+
+From the backend directory:
+
+```powershell
+python manage.py test
+```
 
 ### Frontend
 
-```bash
-cd frontend
+From the frontend directory:
 
+```powershell
 npm run lint
 npm run build
 ```
 
-### Backend
-
-```bash
-cd backend
-
-python manage.py test
-python manage.py makemigrations --check --dry-run
-python manage.py check --deploy
-```
-
-## Deployment
-
-The repository contains a `render.yaml` configuration for deploying:
-
-- React frontend as a static site.
-- Django backend as a web service.
-- PostgreSQL as the production database.
-- A scheduled task for expiring parking reservations.
-
-The current Render Blueprint uses paid backend, database and scheduled-job resources. Review the current provider pricing before provisioning them.
-
-Production deployment requires secure environment configuration, HTTPS, PostgreSQL, SMTP configuration and the appropriate frontend/API origins.
-
-See the environment examples in:
-
-- `backend/.env.example`
-- `frontend/.env.example`
-
-Never commit production secrets, database passwords or payment provider credentials.
-
 ## My Contributions
 
-**Gilbert Nsengimana — Backend and Frontend Developer**
+**Gilbert Nsengimana — Backend API Developer & Frontend Contributor**
 
-My contributions to the Smart Urban Parking Assistance System include:
+My contributions to the collaborative project include:
 
-- Developed and modified backend functionality using Django and Django REST Framework.
-- Contributed to parking history and parking session functionality.
-- Worked on notification APIs and frontend notification interfaces.
-- Contributed to operator dashboard functionality.
-- Developed and improved administrative dashboard and analytics functionality.
-- Contributed to nearby parking discovery and related API functionality.
-- Worked on frontend pages, routing and API integration.
-- Contributed to backend testing and deployment preparation.
-
-These contributions were completed as part of the project's development process.
+- Developing and modifying backend functionality using Django and Django REST Framework.
+- Contributing to parking-session and parking-history functionality.
+- Working on notification APIs and frontend integration.
+- Contributing to operator dashboard functionality.
+- Contributing to administrator dashboard and analytics functionality.
+- Working on nearby parking discovery.
+- Contributing to frontend pages, routing, and API integration.
+- Participating in backend testing and deployment preparation.
 
 ## Future Improvements
 
-- Deploy a stable public demonstration using affordable hosting.
-- Expand integration with smart parking sensors and IoT devices.
+- Integrate and validate real parking sensor hardware.
 - Improve real-time parking availability updates.
-- Complete and verify live mobile-money payment integrations.
-- Improve monitoring, logging and automated testing.
+- Complete and validate payment-provider integrations.
+- Improve automated testing and deployment.
+- Enhance the user experience on mobile devices.
 
-## License
+## Project Status
 
-This project is available under the MIT License, as specified in the repository's license file.
+The project has a React frontend and Django REST API. Local backend communication has been tested successfully for parking slots, parking sessions, and notifications.
+
+Some integrations and production deployment requirements still need further validation.
+
+---
+
+**Repository:** [Smart Urban Parking Assistance System](https://github.com/nsgilbert23/smart-urban-parking-assistance-system)
+
