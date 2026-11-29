@@ -18,6 +18,10 @@ from rest_framework_simplejwt.views import TokenObtainPairView
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
 from rest_framework_simplejwt.tokens import RefreshToken
+import logging
+from django.db import DatabaseError
+
+logger = logging.getLogger(__name__)
 
 from .serializers import (
     LoginSerializer,
@@ -74,13 +78,28 @@ class RegisterView(generics.CreateAPIView):
     throttle_scope = "auth"
 
     def perform_create(self, serializer):
-        user = serializer.save()
-        Notification.objects.create(
-            user=user,
-            notification_type=Notification.NotificationType.GENERAL,
-            title="Finish setting up your driver profile",
-            message="Add a vehicle before reserving parking. Add a phone number if you want to use mobile-money payments. You can update both from your SUPAS profile.",
-        )
+        logger.info("SUPAS registration: starting account creation")
+
+        try:
+            user = serializer.save()
+            logger.info("SUPAS registration: account created successfully")
+
+            Notification.objects.create(
+                user=user,
+                notification_type=Notification.NotificationType.GENERAL,
+                title="Finish setting up your driver profile",
+                message=(
+                    "Add a vehicle before reserving parking. "
+                    "Add a phone number if you want to use mobile-money payments. "
+                    "You can update both from your SUPAS profile."
+                ),
+            )
+
+            logger.info("SUPAS registration: welcome notification created")
+
+        except Exception:
+            logger.exception("SUPAS registration failed")
+            raise
 
 
 class LoginView(TokenObtainPairView):
