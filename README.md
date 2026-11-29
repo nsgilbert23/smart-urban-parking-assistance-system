@@ -1,75 +1,335 @@
-# Smart Urban Parking Assistance System
+# Smart Urban Parking Assistance System (SUPAS)
 
-SUPAS provides customer accounts, vehicle management, nearby parking discovery, expiring reservations, operator check-in and checkout, and administrator tools. Mobile-money collection is an optional provider integration; cash can be recorded without provider credentials.
+A web-based parking management platform designed to help drivers discover nearby parking facilities, manage reservations and vehicles, while enabling parking operators and administrators to manage parking operations.
 
-## Local development
+## Project Overview
 
-1. In `backend`, copy `.env.example` to `.env`. Keep `DJANGO_DEBUG=True` for local development, replace `DJANGO_SECRET_KEY` with a random development value, and set `GOOGLE_OAUTH_CLIENT_ID` if you want Google sign-in.
-2. Install backend requirements and prepare the database:
+The **Smart Urban Parking Assistance System (SUPAS)** aims to improve urban parking management through a centralized digital platform.
 
-   ```powershell
-   cd backend
-   python -m pip install -r requirements.txt
-   python manage.py migrate
-   python manage.py createsuperuser
-   python manage.py runserver 127.0.0.1:8000
-   ```
+Drivers can discover available parking locations, manage their vehicles and reservations, and monitor parking sessions. Parking operators can manage parking facilities and monitor parking activity, while administrators can oversee the platform and access operational analytics.
 
-3. In `frontend`, copy `.env.example` to `.env`, set `VITE_GOOGLE_CLIENT_ID` to the same web client ID, and start Vite:
+The system is designed around three main user roles:
 
-   ```powershell
-   cd frontend
-   npm ci
-   npm run dev
-   ```
+- **Drivers:** Discover parking, manage vehicles and reservations, and view parking history.
+- **Parking Operators:** Manage assigned parking facilities, parking slots and parking sessions.
+- **Administrators:** Manage the platform, monitor parking operations and access reports.
 
-The frontend is served at `http://localhost:5173`; the API is served at `http://127.0.0.1:8000/api`. Local reset emails are printed by Django's console email backend. Google OAuth setup is described in [backend/accounts/GOOGLE_SIGN_IN.md](backend/accounts/GOOGLE_SIGN_IN.md).
+## Key Features
 
-## Before a public launch
+### Driver Features
+- User registration and authentication.
+- JWT-based authentication.
+- Google sign-in integration.
+- Vehicle registration and management.
+- Nearby parking discovery.
+- Parking zone and slot availability information.
+- Parking reservations with expiration.
+- Parking session tracking and history.
+- In-app notifications.
+- Profile management and password recovery.
 
-- Set `DJANGO_DEBUG=False`, a random `DJANGO_SECRET_KEY` of at least 50 characters, production `DJANGO_ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS`, `CSRF_TRUSTED_ORIGINS`, and `FRONTEND_BASE_URL`.
-- Use PostgreSQL (`DB_ENGINE=postgresql`) and HTTPS. Production startup refuses SQLite and missing PostgreSQL credentials, host, origin, secret, frontend URL, or SMTP host/from-address configuration.
-- Set production SMTP details so customers can recover passwords. Reset messages do not disclose whether an account exists.
-- Configure the live frontend API URL and the same Google OAuth client ID on the frontend and backend. Add the live website origin to the Google OAuth client; localhost origins are for development only.
-- Configure and verify merchant credentials and production endpoints before enabling MTN MoMo or Airtel Money. Keep credentials in the server environment.
-- Apply migrations, create the first administrator, provision operator accounts, assign each operator to a location, add location entrance coordinates and rates, and verify reservations and operator check-in/out.
-- Schedule `python manage.py expire_parking_reservations` periodically, configure database backups and application logs, and complete the release checks below.
+### Operator Features
+- Operator dashboard.
+- View assigned parking facilities.
+- Monitor parking slots and their statuses.
+- Manage parking operations.
+- Support vehicle check-in and checkout workflows.
 
-## Release checks
+### Administrator Features
+- Administrative dashboard.
+- Manage parking zones and coordinates.
+- Create and manage parking slots.
+- Manage parking pricing rules.
+- Monitor users, parking sessions and revenue.
+- View parking analytics and reports.
+
+### Smart Parking and Payment Features
+- Parking sensor event endpoint.
+- Parking slot status management.
+- Reservation expiration management.
+- Parking cost calculation using pricing rules.
+- Cash payment recording.
+- Optional MTN MoMo and Airtel Money integrations.
+
+> Mobile-money integrations require merchant credentials and provider configuration. Their presence in the application does not imply that live transactions are enabled.
+
+## Technology Stack
+
+| Component | Technology |
+|---|---|
+| Frontend | React 19 |
+| Build Tool | Vite |
+| Styling | Tailwind CSS 4 |
+| Routing | React Router |
+| HTTP Client | Axios |
+| Backend | Python, Django 5.2 |
+| REST API | Django REST Framework |
+| Authentication | JWT, SimpleJWT |
+| Database | PostgreSQL (production), SQLite (local development) |
+| Production Server | Gunicorn |
+| Static Files | WhiteNoise |
+| Version Control | Git and GitHub |
+| Deployment Configuration | Render Blueprint |
+
+## System Architecture
+
+SUPAS follows a client-server architecture.
+
+The React frontend communicates with the Django REST API through HTTP requests. The backend handles authentication, business logic, permissions, database operations and API responses.
+
+```text
+             DRIVER / OPERATOR / ADMIN
+                       |
+                       v
+              REACT FRONTEND
+             (Vite + Tailwind CSS)
+                       |
+                  HTTP / REST
+                       |
+                       v
+                DJANGO REST API
+                       |
+          +------------+-------------+
+          |            |             |
+          v            v             v
+      Accounts      Parking       Notifications
+          |            |             |
+          +------------+-------------+
+                       |
+                       v
+                  PostgreSQL
+```
+
+### Main Backend Applications
+
+- `accounts` — User accounts, authentication, profiles and password recovery.
+- `vehicles` — Vehicle registration and management.
+- `parking` — Parking zones, slots, pricing, reservations and sessions.
+- `notifications` — In-app notifications.
+- `reports` — Administrative analytics and reports.
+
+## API Overview
+
+The backend exposes REST API endpoints under `/api/`.
+
+| API endpoint | Purpose |
+|---|---|
+| `/api/auth/` | Registration, login, logout and authentication |
+| `/api/auth/me/` | Current authenticated user |
+| `/api/vehicles/` | Vehicle management |
+| `/api/parking-zones/` | Parking zone management |
+| `/api/parking-slots/` | Parking slot management |
+| `/api/pricing-rules/` | Parking pricing rules |
+| `/api/parking-sessions/` | Parking session management |
+| `/api/parking/nearby/` | Nearby parking discovery |
+| `/api/parking/locations/` | Public parking location information |
+| `/api/operator/dashboard/` | Operator dashboard data |
+| `/api/admin/dashboard/` | Administrator dashboard data |
+| `/api/notifications/` | User notifications |
+| `/api/reports/analytics/` | Parking analytics |
+| `/api/sensor-events/` | Parking sensor events |
+
+The API applies authentication and role-based permissions to protected operations.
+
+## Project Structure
+
+```text
+smart-urban-parking-assistance-system/
+│
+├── backend/
+│   ├── accounts/
+│   ├── vehicles/
+│   ├── parking/
+│   ├── notifications/
+│   ├── reports/
+│   ├── config/
+│   ├── manage.py
+│   └── requirements.txt
+│
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── pages/
+│   │   ├── components/
+│   │   ├── services/
+│   │   └── ...
+│   ├── package.json
+│   └── vite.config.js
+│
+├── render.yaml
+└── README.md
+```
+
+## Getting Started
+
+### Prerequisites
+
+- Python 3.10 or newer
+- Node.js and npm
+- Git
+- A code editor such as Visual Studio Code
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/nsgilbert23/smart-urban-parking-assistance-system.git
+
+cd smart-urban-parking-assistance-system
+```
+
+### 2. Set up the backend
+
+Open a terminal:
+
+```powershell
+cd backend
+
+python -m venv venv
+
+.\venv\Scripts\Activate.ps1
+
+pip install -r requirements.txt
+```
+
+Create a `.env` file by copying `.env.example`:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+For local development, configure the environment with:
+
+```env
+DB_ENGINE=sqlite
+DJANGO_DEBUG=True
+DJANGO_SECRET_KEY=your-local-development-secret
+DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,testserver
+```
+
+Apply database migrations:
+
+```powershell
+python manage.py migrate
+```
+
+Create an administrator account:
+
+```powershell
+python manage.py createsuperuser
+```
+
+Start the backend:
+
+```powershell
+python manage.py runserver
+```
+
+Backend address:
+
+`http://127.0.0.1:8000/`
+
+API base URL:
+
+`http://127.0.0.1:8000/api/`
+
+### 3. Set up the frontend
+
+Open another terminal from the project root:
 
 ```powershell
 cd frontend
+
+npm ci
+```
+
+Create the frontend environment file:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Configure the API address:
+
+```env
+VITE_API_BASE_URL=http://127.0.0.1:8000/api
+```
+
+Start the frontend:
+
+```powershell
+npm run dev
+```
+
+Frontend address:
+
+`http://localhost:5173/`
+
+## Testing and Quality Checks
+
+### Frontend
+
+```bash
+cd frontend
+
 npm run lint
 npm run build
+```
 
-cd ../backend
+### Backend
+
+```bash
+cd backend
+
 python manage.py test
 python manage.py makemigrations --check --dry-run
 python manage.py check --deploy
 ```
 
-All production environment variables and provider settings should be configured in the deployment platform, not committed to this repository.
+## Deployment
 
-## Render deployment setup
+The repository contains a `render.yaml` configuration for deploying:
 
-The repository includes a Render Blueprint in `render.yaml` for the React static site, Django API, managed PostgreSQL, and a five-minute reservation-expiry job. It uses Frankfurt resources, a paid Starter API instance, and a small paid PostgreSQL instance. Review current pricing and resource requirements in Render before applying the Blueprint; applying it provisions billable services. Static hosting has no compute plan.
+- React frontend as a static site.
+- Django backend as a web service.
+- PostgreSQL as the production database.
+- A scheduled task for expiring parking reservations.
 
-### First deploy
+The current Render Blueprint uses paid backend, database and scheduled-job resources. Review the current provider pricing before provisioning them.
 
-1. Push this repository to a Git provider that Render can access, then create a Blueprint from the repository and review the resources and estimated charges before applying it.
-2. Set the initial secret values when prompted: SMTP host, user, password, sender address, and the matching Google web OAuth client ID for both frontend and API. If Google sign-in is not ready, leave both Google client IDs unset and configure them later. SMTP is required for account recovery.
-3. Render deploys to `supas-web.onrender.com` and `supas-api.onrender.com` as named in the Blueprint. Once the first deploy is healthy, verify `/` on the API responds with `status: ok`, then add the first production administrator through the Render Shell with `python manage.py createsuperuser`.
-4. Configure Google OAuth's authorized JavaScript origin as `https://supas-web.onrender.com`. This app verifies Google ID tokens in the API; it does not use a Google redirect URI. Keep the web and API client IDs identical.
-5. Verify email delivery and the password reset flow. The scheduled job runs `expire_parking_reservations` every five minutes.
+Production deployment requires secure environment configuration, HTTPS, PostgreSQL, SMTP configuration and the appropriate frontend/API origins.
 
-### Custom domain
+See the environment examples in:
 
-After the first deploy, add the chosen domain(s) in Render's service settings and complete the DNS records Render supplies. For a custom frontend such as `https://parking.example.com` and API such as `https://api.example.com`, update the Blueprint values for `DJANGO_ALLOWED_HOSTS`, `FRONTEND_BASE_URL`, `CORS_ALLOWED_ORIGINS`, `CSRF_TRUSTED_ORIGINS`, and `VITE_API_BASE_URL`; then update Google OAuth's authorized JavaScript origin to the frontend domain and redeploy. Do not include URL paths in the origin settings.
+- `backend/.env.example`
+- `frontend/.env.example`
 
-### Credentials and launch mode
+Never commit production secrets, database passwords or payment provider credentials.
 
-Payment integrations are optional. The app can record cash payments without provider credentials; leave MTN MoMo and Airtel Money unconfigured until merchant enrollment, production credentials, and live collection endpoints are ready. Enter credentials only in Render's environment settings, never in this repository or the frontend.
+## My Contributions
 
-A previously shared administrator password must be considered compromised. After the production administrator account exists, rotate its password in the Render Shell with `python manage.py changepassword <admin-username>`, and invalidate any active sessions or tokens if that account was used before launch. Do not reuse the old password.
+**Gilbert Nsengimana — Backend and Frontend Developer**
 
-The Blueprint currently names services `supas-web` and `supas-api`; Render resource names must be available in your account. If they are taken, rename them in `render.yaml` and update every URL/origin value that refers to them before creating the Blueprint.
+My contributions to the Smart Urban Parking Assistance System include:
+
+- Developed and modified backend functionality using Django and Django REST Framework.
+- Contributed to parking history and parking session functionality.
+- Worked on notification APIs and frontend notification interfaces.
+- Contributed to operator dashboard functionality.
+- Developed and improved administrative dashboard and analytics functionality.
+- Contributed to nearby parking discovery and related API functionality.
+- Worked on frontend pages, routing and API integration.
+- Contributed to backend testing and deployment preparation.
+
+These contributions were completed as part of the project's development process.
+
+## Future Improvements
+
+- Deploy a stable public demonstration using affordable hosting.
+- Expand integration with smart parking sensors and IoT devices.
+- Improve real-time parking availability updates.
+- Complete and verify live mobile-money payment integrations.
+- Improve monitoring, logging and automated testing.
+
+## License
+
+This project is available under the MIT License, as specified in the repository's license file.
